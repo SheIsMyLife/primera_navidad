@@ -3,53 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Para ti, mi amor ✨</title>
+  <title>Para ti, mi amor</title>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts con fallbacks seguros -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap"
     rel="stylesheet"
   />
 
   <style>
     :root {
-      --bg-night: #0b0d1b;
-      --bg-wine: #1b0c18;
-      --cream: #faf4e9;
-      --cream-shade: #efe3ce;
-      --gold: #d4af6a;
+      --bg-night: #080914;
+      --bg-wine: #1b0a15;
+      --cream: #faf4e8;
+      --cream-warm: #f2e4cc;
+      --gold: #c9a259;
       --gold-light: #edd29d;
-      --ink: #3a2621;
+      --ink: #36221d;
       --wine-1: #8b2042;
-      --wine-2: #510d23;
+      --wine-2: #4f0c22;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 20% 15%, #1d1430 0%, var(--bg-night) 48%, var(--bg-wine) 100%);
+      background-color: var(--bg-night);
+      background:
+        radial-gradient(circle at 20% 15%, #24122d 0%, rgba(8, 9, 20, 0.94) 50%),
+        radial-gradient(circle at 82% 86%, #2b0d1d 0%, var(--bg-night) 60%);
       color: #fdf6f0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
 
-    .font-playfair { font-family: 'Playfair Display', Georgia, serif; }
-    .font-cormorant { font-family: 'Cormorant Garamond', Georgia, serif; }
-    .font-script { font-family: 'Dancing Script', Georgia, cursive; }
+    .font-cormorant { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; }
+    .font-script { font-family: 'Dancing Script', 'Brush Script MT', Georgia, cursive; }
 
-    /* Lienzo de estrellas / partículas suaves de fondo */
+    /* Estrellas de fondo */
     #stars-canvas {
       position: fixed;
       inset: 0;
@@ -57,10 +55,10 @@
       height: 100%;
       pointer-events: none;
       z-index: 0;
-      transition: opacity 0.6s ease;
+      transition: opacity 0.55s ease;
     }
 
-    /* Sistema de vistas (1, 2 y 3) */
+    /* Sistema de vistas */
     .view {
       position: fixed;
       inset: 0;
@@ -70,14 +68,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
       transform: scale(0.98);
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                  visibility 0.65s ease;
+      transition:
+        opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.5s ease;
       z-index: 1;
     }
 
@@ -90,79 +89,115 @@
     }
 
     /* ============================================================
-       VISTA 1: SOBRE CERRADO CON SOLAPA 3D Y SELLO DE LACRE
+       VISTA 1: SOBRE REALISTA DE PAPEL ALGODÓN
        ============================================================ */
     .envelope-stage {
-      perspective: 1400px;
-      width: min(92vw, 440px);
+      width: min(92vw, 420px);
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 20px;
+      position: relative;
+      z-index: 5;
+      transition: filter 0.45s ease, opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    /* Cuando se abre la tarjeta, el sobre queda suavemente difuminado detrás */
+    .envelope-stage.is-dimmed {
+      filter: blur(4px) brightness(0.65);
+      opacity: 0.55;
+      transform: scale(0.96);
+      pointer-events: none;
     }
 
     .envelope-heading {
       text-align: center;
-      text-shadow: 0 2px 18px rgba(212, 175, 106, 0.25);
+      text-shadow: 0 2px 18px rgba(201, 162, 89, 0.3);
+    }
+
+    .envelope-eyebrow {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.28em;
+      color: rgba(232, 207, 155, 0.85);
+      margin-bottom: 6px;
+    }
+
+    .envelope-title {
+      font-size: clamp(2.4rem, 9vw, 3.2rem);
+      color: #fff5e9;
+      line-height: 1.1;
     }
 
     .envelope {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 11;
-      min-height: 240px;
-      background: linear-gradient(155deg, #f6eee0 0%, #e7d6ba 100%);
-      border-radius: 12px;
+      aspect-ratio: 16 / 10.6;
+      min-height: 238px;
+      border-radius: 10px;
+      background: linear-gradient(165deg, #cbb390 0%, #b59972 100%);
       box-shadow:
-        0 28px 65px rgba(0, 0, 0, 0.65),
-        0 0 0 1px rgba(212, 175, 106, 0.5),
-        0 0 45px rgba(196, 86, 134, 0.16);
-      transform-style: preserve-3d;
+        0 30px 72px rgba(0, 0, 0, 0.74),
+        0 10px 26px rgba(0, 0, 0, 0.48),
+        0 0 0 1px rgba(212, 175, 106, 0.45);
+      perspective: 1200px;
     }
 
-    /* Interior cálido del sobre */
-    .envelope-back {
+    .envelope-inner {
       position: absolute;
       inset: 0;
-      border-radius: 12px;
-      background: linear-gradient(180deg, #cbb38e 0%, #e7d6ba 60%, #f6eee0 100%);
+      border-radius: 10px;
       overflow: hidden;
-      z-index: 1;
+      background: linear-gradient(180deg, #987e5c 0%, #bca27f 42%, #d8c2a3 100%);
+      box-shadow: inset 0 18px 30px rgba(42, 24, 10, 0.34);
+      z-index: 2;
     }
 
-    /* Pliegues laterales e inferior del frente del sobre */
+    /* Bolsillo frontal realista (pliegues laterales + inferior) */
     .envelope-pocket {
       position: absolute;
       inset: 0;
-      border-radius: 12px;
+      border-radius: 10px;
       overflow: hidden;
-      z-index: 4;
+      z-index: 6;
       pointer-events: none;
+      box-shadow: inset 0 -1px 0 rgba(255, 250, 240, 0.65);
     }
 
-    .envelope-pocket::before {
-      content: '';
+    .envelope-fold-left {
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(to top right, #eddcc2 49.5%, transparent 50%) left / 50% 100% no-repeat,
-        linear-gradient(to top left, #e6d2b3 49.5%, transparent 50%) right / 50% 100% no-repeat;
-      opacity: 0.92;
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
+        linear-gradient(135deg, #f3e6d1 0%, #dfc7a5 100%);
+      clip-path: polygon(0 0, 51% 54%, 0 100%);
+      filter: drop-shadow(2px 0 6px rgba(55, 32, 16, 0.16));
     }
 
-    .envelope-pocket::after {
-      content: '';
+    .envelope-fold-right {
+      position: absolute;
+      inset: 0;
+      background:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
+        linear-gradient(225deg, #efe1ca 0%, #d8be98 100%);
+      clip-path: polygon(100% 0, 49% 54%, 100% 100%);
+      filter: drop-shadow(-2px 0 6px rgba(55, 32, 16, 0.16));
+    }
+
+    .envelope-fold-bottom {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
-      height: 58%;
-      background: linear-gradient(180deg, #f2e5ce 0%, #e2cca8 100%);
-      clip-path: polygon(0 100%, 50% 14%, 100% 100%);
-      box-shadow: inset 0 2px 12px rgba(90, 55, 30, 0.1);
+      height: 56%;
+      background:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
+        linear-gradient(180deg, #f7eddc 0%, #e1caa6 100%);
+      clip-path: polygon(0 100%, 50% 12%, 100% 100%);
+      filter: drop-shadow(0 -4px 10px rgba(55, 32, 16, 0.18));
     }
 
-    /* Solapa superior 3D */
+    /* Solapa superior 3D: al abrirse DESAPARECE suavemente (opacity: 0; z-index: 0) */
     .envelope-flap {
       position: absolute;
       top: 0;
@@ -171,131 +206,202 @@
       height: 58%;
       transform-origin: top center;
       transform: rotateX(0deg);
-      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 6;
+      opacity: 1;
+      z-index: 10;
       pointer-events: none;
-      filter: drop-shadow(0 6px 10px rgba(45, 22, 18, 0.25));
+      filter: drop-shadow(0 8px 14px rgba(32, 16, 10, 0.34));
+      transition:
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s ease 0.15s,
+        z-index 0s linear 0.2s;
     }
 
     .envelope-flap::before {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, #f7efe0 0%, #e6d2b0 100%);
+      background:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
+        linear-gradient(180deg, #f8f0e2 0%, #e6d2b3 100%);
       clip-path: polygon(0 0, 100% 0, 50% 100%);
-      border-top-left-radius: 12px;
-      border-top-right-radius: 12px;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
     }
 
     .envelope.is-open .envelope-flap {
-      transform: rotateX(175deg);
-      z-index: 2;
+      transform: rotateX(170deg);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 0;
     }
 
-    /* Sello de lacre rojo/dorado en el centro */
+    /* Sello de lacre rojo vino realista */
     .wax-seal {
       position: absolute;
-      top: 52%;
+      top: 54%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      border: 2px solid rgba(237, 210, 157, 0.82);
-      background: radial-gradient(circle at 32% 28%, #b62f58 0%, var(--wine-1) 48%, var(--wine-2) 100%);
+      width: 76px;
+      height: 76px;
+      border: none;
+      background: radial-gradient(circle at 34% 28%, #be325b 0%, var(--wine-1) 48%, var(--wine-2) 96%);
+      border-radius: 47% 53% 49% 51% / 52% 46% 54% 48%;
       box-shadow:
-        0 10px 24px rgba(0, 0, 0, 0.45),
-        inset 0 2px 6px rgba(255, 220, 210, 0.35),
-        inset 0 -4px 10px rgba(40, 5, 18, 0.6),
-        0 0 0 4px rgba(212, 175, 106, 0.28);
+        0 12px 26px rgba(0, 0, 0, 0.55),
+        inset 0 3px 6px rgba(255, 215, 210, 0.36),
+        inset 0 -5px 12px rgba(32, 4, 14, 0.72),
+        0 0 0 3px rgba(201, 162, 89, 0.35);
       color: var(--gold-light);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      z-index: 8;
-      transition: transform 0.35s ease, opacity 0.35s ease, box-shadow 0.35s ease;
+      z-index: 15;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      animation: sealGlow 2.8s ease-in-out infinite;
     }
 
-    .wax-seal:hover {
-      transform: translate(-50%, -50%) scale(1.06);
-      box-shadow:
-        0 12px 28px rgba(0, 0, 0, 0.52),
-        0 0 22px rgba(212, 175, 106, 0.45),
-        0 0 0 5px rgba(212, 175, 106, 0.38);
+    .wax-seal::before {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(237, 210, 157, 0.52);
+      box-shadow: inset 0 2px 6px rgba(30, 4, 12, 0.55);
+      pointer-events: none;
     }
 
-    .wax-seal:active {
-      transform: translate(-50%, -50%) scale(0.95);
-    }
+    .wax-seal:hover { transform: translate(-50%, -50%) scale(1.06); }
+    .wax-seal:active { transform: translate(-50%, -50%) scale(0.94); }
 
     .envelope.is-open .wax-seal {
       opacity: 0;
       pointer-events: none;
-      transform: translate(-50%, -50%) scale(0.75);
+      transform: translate(-50%, -50%) scale(0.7);
     }
 
-    /* Tarjeta interior contenida (sin traspasarse ni cortarse en móvil) */
-    .envelope-card {
-      position: absolute;
-      left: 5%;
-      right: 5%;
-      top: 5%;
-      bottom: 5%;
-      max-height: 90%;
-      overflow-y: auto;
-      background: linear-gradient(180deg, #fffaf2 0%, var(--cream) 100%);
-      border-radius: 10px;
-      border: 1px solid rgba(212, 175, 106, 0.72);
-      box-shadow: 0 12px 30px rgba(42, 18, 26, 0.3);
-      padding: 16px 14px;
+    @keyframes sealGlow {
+      0%, 100% { filter: drop-shadow(0 0 0 rgba(212, 175, 106, 0)); }
+      50% { filter: drop-shadow(0 0 12px rgba(212, 175, 106, 0.55)); }
+    }
+
+    .seal-hint {
+      font-size: 0.85rem;
+      color: rgba(243, 227, 198, 0.82);
+      letter-spacing: 0.03em;
+      text-align: center;
+    }
+
+    /* ============================================================
+       MODAL LIMPIO DE LA TARJETA (z-index: 50 — NUNCA SE TAPA)
+       ============================================================ */
+    .choice-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      padding: 20px;
+      background: rgba(6, 5, 14, 0.38);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+    }
+
+    .choice-modal.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .choice-card {
+      width: min(92vw, 400px);
+      background-color: var(--cream);
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
+        linear-gradient(180deg, #fffcf6 0%, #f3e6cf 100%);
+      border-radius: 18px;
+      border: 2px solid rgba(201, 162, 89, 0.85);
+      box-shadow:
+        0 30px 75px rgba(0, 0, 0, 0.72),
+        0 0 0 6px rgba(250, 244, 232, 0.92),
+        0 0 0 8px rgba(201, 162, 89, 0.45);
+      padding: 30px 24px 26px;
       text-align: center;
       color: var(--ink);
-      opacity: 0;
-      transform: translateY(18px) scale(0.96);
-      pointer-events: none;
-      z-index: 3;
-      transition: opacity 0.55s ease 0.25s, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+      transform: translateY(28px) scale(0.95);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .envelope.is-open .envelope-card {
-      opacity: 1;
+    .choice-modal.is-visible .choice-card {
       transform: translateY(0) scale(1);
-      pointer-events: auto;
-      z-index: 9;
     }
 
-    .env-btn {
+    .choice-title {
+      font-size: clamp(2rem, 7vw, 2.45rem);
+      color: #7a1f3d;
+      margin-bottom: 6px;
+      line-height: 1.15;
+    }
+
+    .choice-subtitle {
+      font-size: 0.9rem;
+      color: #5c4038;
+      margin-bottom: 22px;
+    }
+
+    .choice-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .choice-btn {
       width: 100%;
-      max-width: 310px;
-      padding: 11px 14px;
+      padding: 14px 18px;
       border-radius: 9999px;
-      font-size: 0.88rem;
+      font-family: inherit;
       font-weight: 500;
-      line-height: 1.25;
+      line-height: 1.35;
       cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
     }
 
-    .env-btn:active { transform: scale(0.97); }
+    .choice-btn:active { transform: scale(0.97); }
 
-    .env-btn-primary {
+    .choice-btn-primary {
+      font-size: 0.96rem;
       background: linear-gradient(135deg, var(--wine-1) 0%, var(--wine-2) 100%);
       color: #fff6ed;
-      border: 1px solid rgba(212, 175, 106, 0.55);
-      box-shadow: 0 6px 16px rgba(90, 18, 42, 0.3);
+      border: 1px solid rgba(212, 175, 106, 0.65);
+      box-shadow: 0 8px 20px rgba(90, 18, 42, 0.34);
     }
 
-    .env-btn-secondary {
+    .choice-btn-secondary {
+      font-size: 0.9rem;
+      padding: 14px 20px;
       background: linear-gradient(135deg, #fffaf2 0%, #f1e3ca 100%);
       color: var(--wine-2);
-      border: 1px solid rgba(212, 175, 106, 0.8);
-      box-shadow: 0 4px 12px rgba(90, 55, 25, 0.14);
+      border: 1.5px solid rgba(201, 162, 89, 0.9);
+      box-shadow: 0 5px 14px rgba(90, 55, 25, 0.16);
+    }
+
+    .close-envelope-btn {
+      margin-top: 18px;
+      background: transparent;
+      border: none;
+      color: rgba(243, 227, 198, 0.8);
+      font-size: 0.84rem;
+      padding: 8px 16px;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      text-decoration: underline;
+      text-underline-offset: 4px;
     }
 
     /* ============================================================
@@ -304,19 +410,19 @@
     .letter-paper {
       position: relative;
       width: min(94vw, 620px);
-      max-height: 88dvh;
+      max-height: 84vh;
+      max-height: 84dvh;
       background-color: var(--cream);
       background-image:
-        radial-gradient(rgba(165, 120, 72, 0.06) 1px, transparent 0),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
         linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(239, 226, 204, 0.45) 100%);
-      background-size: 22px 22px, 100% 100%;
       color: var(--ink);
       border-radius: 16px;
-      border: 2px solid rgba(212, 175, 106, 0.75);
+      border: 2px solid rgba(201, 162, 89, 0.78);
       box-shadow:
         0 28px 70px rgba(0, 0, 0, 0.68),
-        0 0 0 6px rgba(250, 244, 233, 0.94),
-        0 0 0 8px rgba(212, 175, 106, 0.55),
+        0 0 0 6px rgba(250, 244, 232, 0.94),
+        0 0 0 8px rgba(201, 162, 89, 0.55),
         inset 0 0 45px rgba(186, 145, 92, 0.16);
       display: flex;
       flex-direction: column;
@@ -328,7 +434,7 @@
       width: 44px;
       height: 44px;
       color: #c2984f;
-      opacity: 0.75;
+      opacity: 0.78;
       pointer-events: none;
     }
     .corner-tl { top: 8px; left: 8px; }
@@ -338,14 +444,93 @@
 
     .letter-scroll {
       overflow-y: auto;
-      padding: 36px 26px 28px;
+      padding: 38px 26px 28px;
       -webkit-overflow-scrolling: touch;
     }
 
     @media (min-width: 640px) {
       .letter-scroll {
-        padding: 46px 48px 34px;
+        padding: 46px 46px 34px;
       }
+    }
+
+    .letter-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .letter-date {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      color: #9d7540;
+      margin-bottom: 6px;
+    }
+
+    .letter-title {
+      font-size: clamp(2.1rem, 7vw, 2.9rem);
+      color: #7a1f3d;
+      line-height: 1.15;
+    }
+
+    .letter-divider {
+      width: 96px;
+      height: 1px;
+      margin: 12px auto 0;
+      background: linear-gradient(90deg, transparent, #c99e52, transparent);
+    }
+
+    .letter-body {
+      font-size: clamp(1.18rem, 4.2vw, 1.35rem);
+      line-height: 1.75;
+      color: #38241f;
+      white-space: pre-line;
+    }
+
+    .letter-signature {
+      margin-top: 26px;
+      text-align: right;
+      font-size: 1.9rem;
+      color: #7a1f3d;
+    }
+
+    .letter-actions {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(201, 162, 89, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .letter-actions {
+        flex-direction: row;
+        justify-content: center;
+      }
+    }
+
+    .btn-letter-action {
+      padding: 11px 22px;
+      border-radius: 9999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-letter-action:active { transform: scale(0.96); }
+
+    .btn-letter-back {
+      background: #f3e6cf;
+      color: #4f0c22;
+      border: 1px solid rgba(201, 162, 89, 0.75);
+    }
+
+    .btn-letter-lilies {
+      background: linear-gradient(135deg, var(--wine-1) 0%, var(--wine-2) 100%);
+      color: #fff6ed;
+      border: 1px solid rgba(201, 162, 89, 0.55);
     }
 
     /* ============================================================
@@ -368,87 +553,137 @@
     .floating-pill {
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      background: rgba(18, 10, 26, 0.56);
-      border: 1px solid rgba(255, 200, 228, 0.25);
+      background: rgba(18, 10, 26, 0.62);
+      border: 1px solid rgba(255, 200, 228, 0.28);
       color: #fceef5;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
-    /* Animación suave para el pulso del sello */
-    @keyframes sealPulse {
-      0%, 100% { box-shadow: 0 10px 24px rgba(0,0,0,0.45), 0 0 0 4px rgba(212,175,106,0.28); }
-      50% { box-shadow: 0 10px 26px rgba(0,0,0,0.5), 0 0 18px rgba(212,175,106,0.45), 0 0 0 7px rgba(212,175,106,0.16); }
+    .lilies-back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 25;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
     }
-    .seal-pulse {
-      animation: sealPulse 2.8s ease-in-out infinite;
+
+    .audio-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      padding: 8px 16px 8px 9px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 90vw;
     }
+
+    .audio-toggle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #d977a6 0%, #7a1f3d 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .audio-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #fdebf3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hidden { display: none; }
   </style>
 </head>
 <body>
 
-  <!-- Fondo de estrellas y destellos suaves -->
+  <!-- Fondo de estrellas suaves -->
   <canvas id="stars-canvas" aria-hidden="true"></canvas>
 
   <!-- ============================================================
-       VISTA 1: SOBRE CERRADO (VISIBLE INMEDIATAMENTE AL CARGAR)
+       VISTA 1: SOBRE REALISTA CERRADO
        ============================================================ -->
   <section id="view-envelope" class="view active" aria-label="Sobre de Navidad">
-    <div class="envelope-stage">
+    <div id="envelope-stage" class="envelope-stage">
       <div class="envelope-heading">
-        <p class="text-xs uppercase tracking-[0.28em] text-[#e8cf9b]/80 mb-2">Feliz Navidad</p>
-        <h1 class="font-script text-4xl sm:text-5xl text-[#fff5e9]">Para ti, mi amor</h1>
+        <p class="envelope-eyebrow">Feliz Navidad</p>
+        <h1 class="font-script envelope-title">Para ti, mi amor</h1>
       </div>
 
       <div id="envelope" class="envelope">
-        <div class="envelope-back"></div>
+        <div class="envelope-inner"></div>
 
-        <!-- Tarjeta que se revela al abrir el sobre -->
-        <div class="envelope-card" role="region" aria-label="Opciones del regalo">
-          <p class="font-script text-2xl sm:text-3xl text-[#7a1f3d] leading-tight">
-            Elige tu sorpresa
-          </p>
-          <p class="text-xs sm:text-sm text-[#5c4038] mb-1">
-            Guardé dos cosas muy especiales para ti
-          </p>
-
-          <button id="btn-open-letter" type="button" class="env-btn env-btn-primary">
-            Leer mi mensaje
-          </button>
-
-          <button id="btn-open-lilies" type="button" class="env-btn env-btn-secondary">
-            A ella le gustan los lirios y a mí me gusta ella
-          </button>
+        <div class="envelope-pocket">
+          <div class="envelope-fold-left"></div>
+          <div class="envelope-fold-right"></div>
+          <div class="envelope-fold-bottom"></div>
         </div>
 
-        <div class="envelope-pocket"></div>
         <div class="envelope-flap"></div>
 
-        <!-- Sello de lacre rojo/dorado que abre el sobre -->
         <button
           id="wax-seal"
           type="button"
-          class="wax-seal seal-pulse"
+          class="wax-seal"
           aria-label="Abrir sobre"
-          title="Presiona el sello para abrir"
+          title="Toca el sello para abrir"
         >
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
           </svg>
         </button>
       </div>
 
-      <p id="seal-hint" class="text-xs sm:text-sm text-[#f3e3c6]/80 tracking-wide transition-opacity duration-500">
-        Toca el sello para abrir tu carta
-      </p>
+      <p class="seal-hint">Toca el sello para abrir tu carta</p>
+    </div>
+
+    <!-- Modal limpio por encima de todo (z-index: 50) -->
+    <div id="choice-modal" class="choice-modal" role="dialog" aria-modal="true" aria-label="Elige tu sorpresa">
+      <div class="choice-card">
+        <h2 class="font-script choice-title">Elige tu sorpresa</h2>
+        <p class="choice-subtitle">Guardé dos cosas muy especiales para ti</p>
+
+        <div class="choice-buttons">
+          <button id="btn-open-letter" type="button" class="choice-btn choice-btn-primary">
+            Leer mi mensaje
+          </button>
+          <button id="btn-open-lilies" type="button" class="choice-btn choice-btn-secondary">
+            A ella le gustan los lirios y a mí me gusta ella
+          </button>
+        </div>
+      </div>
+
+      <button id="btn-close-envelope" type="button" class="close-envelope-btn">
+        Cerrar sobre
+      </button>
     </div>
   </section>
 
   <!-- ============================================================
-       VISTA 2: CARTA DECORADA ("Leer mi mensaje")
+       VISTA 2: CARTA DECORADA
        ============================================================ -->
   <section id="view-letter" class="view" aria-label="Carta de Navidad">
     <article class="letter-paper">
-      <!-- Adornos florales SVG en las esquinas -->
       <svg class="corner-svg corner-tl" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3">
         <path d="M6 42 V14 C6 9 9 6 14 6 H42"/>
         <path d="M12 24 C16 14 24 12 30 12"/>
@@ -475,31 +710,25 @@
       </svg>
 
       <div class="letter-scroll">
-        <div class="text-center mb-6">
-          <p id="letter-date" class="text-xs uppercase tracking-[0.26em] text-[#9d7540] mb-2"></p>
-          <h2 id="letter-title" class="font-script text-4xl sm:text-5xl text-[#7a1f3d]"></h2>
-          <div class="w-24 h-px bg-gradient-to-r from-transparent via-[#c99e52] to-transparent mx-auto mt-3"></div>
+        <div class="letter-header">
+          <p class="letter-date">24 de Diciembre</p>
+          <h2 class="font-script letter-title">Feliz Navidad, mi amor</h2>
+          <div class="letter-divider"></div>
         </div>
 
-        <div id="letter-body" class="font-cormorant text-[1.2rem] sm:text-[1.35rem] leading-[1.75] text-[#3a2621] space-y-5 whitespace-pre-line"></div>
+        <div id="letter-body" class="font-cormorant letter-body">Amorcito de mi vida, feliz navidad. Llegaste a mi vida hace tres meses; meses los cuales agradezco con una sonrisa y alegría en mi corazón, ya que es el tiempo con el cual he compartido contigo tristezas, enojos y alegrías, pero que se que siempre estamos juntos.
 
-        <div class="mt-8 text-right">
-          <p id="letter-signature" class="font-script text-3xl text-[#7a1f3d]"></p>
-        </div>
+Esta en nuestra primera navidad juntos de muchas más, no estamos fisicamente juntos pero espiritualmente estamos tan conectados que si estamos juntos. Este será el inicio de otro año pero esta vez lo empiezo con el amor de mi vida.
 
-        <div class="mt-8 pt-5 border-t border-[#d4af6a]/35 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button
-            id="btn-letter-back"
-            type="button"
-            class="w-full sm:w-auto px-6 py-2.5 rounded-full text-sm font-medium bg-[#f3e6cf] text-[#510d23] border border-[#d4af6a]/70 hover:bg-[#ebd9ba] active:scale-95 transition"
-          >
+Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta paciencia mi chiquita, conmigo te prometo que no te faltara amor y no dejare que nadie te lastime amorcito porque tu lo eres todo para mi. Feliz navidad amorcito mío de mi corazón y vamos por muchísimos más.</div>
+
+        <p class="font-script letter-signature">Con todo mi amor ✨</p>
+
+        <div class="letter-actions">
+          <button id="btn-letter-back" type="button" class="btn-letter-action btn-letter-back">
             ← Volver al sobre
           </button>
-          <button
-            id="btn-letter-lilies"
-            type="button"
-            class="w-full sm:w-auto px-6 py-2.5 rounded-full text-sm font-medium bg-gradient-to-r from-[#8b2042] to-[#510d23] text-[#fff6ed] border border-[#d4af6a]/55 hover:opacity-95 active:scale-95 transition"
-          >
+          <button id="btn-letter-lilies" type="button" class="btn-letter-action btn-letter-lilies">
             Ver tus lirios ✨
           </button>
         </div>
@@ -508,29 +737,18 @@
   </section>
 
   <!-- ============================================================
-       VISTA 3: RAMO DE LIRIOS LUMINOSOS EN PANTALLA COMPLETA
+       VISTA 3: LIRIOS LUMINOSOS EN PANTALLA COMPLETA + MÚSICA
        ============================================================ -->
   <section id="view-lilies" class="view" aria-label="Ramo de lirios">
     <canvas id="lilies-canvas"></canvas>
 
-    <!-- Botón discreto para volver al sobre -->
-    <button
-      id="btn-lilies-back"
-      type="button"
-      class="floating-pill fixed top-4 left-4 z-20 px-4 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 hover:bg-white/15 active:scale-95 transition"
-    >
+    <button id="btn-lilies-back" type="button" class="floating-pill lilies-back-btn">
       <span>←</span>
-      <span>Volver al sobre</span>
+      <span>Volver</span>
     </button>
 
-    <!-- Reproductor de música flotante y minimalista -->
-    <div class="floating-pill fixed bottom-5 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full flex items-center gap-3 max-w-[90vw]">
-      <button
-        id="btn-audio-toggle"
-        type="button"
-        class="w-8 h-8 rounded-full bg-gradient-to-br from-[#d977a6] to-[#7a1f3d] text-white flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition"
-        aria-label="Reproducir o pausar canción"
-      >
+    <div class="floating-pill audio-bar">
+      <button id="btn-audio-toggle" type="button" class="audio-toggle-btn" aria-label="Reproducir o pausar canción">
         <svg id="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
           <path d="M8 5v14l11-7z"/>
         </svg>
@@ -538,128 +756,98 @@
           <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
         </svg>
       </button>
-      <div class="min-w-0">
-        <p id="audio-label" class="text-xs font-medium truncate text-[#fdebf3]">Nuestra canción</p>
-      </div>
-      <audio id="bg-audio" loop preload="none">
-        <source src="./cancion.mp3" type="audio/mpeg" />
-      </audio>
+      <span id="audio-label" class="audio-label">Nuestra canción</span>
+      <audio id="bg-music" src="./cancion.mp3" preload="auto" loop playsinline></audio>
     </div>
   </section>
 
   <script>
-    /* ============================================================
-       CONFIGURACIÓN PERSONALIZABLE
-       ============================================================ */
-    const CONFIG = {
-      titulo: "Feliz Navidad, mi amor",
-      fecha: "24 de Diciembre",
-      firma: "Con todo mi amor ✨",
-      audioSrc: "./cancion.mp3",
-      nombreCancion: "Nuestra canción",
-      mensaje: `Amorcito de mi vida, feliz navidad. Llegaste a mi vida hace tres meses; meses los cuales agradezco con una sonrisa y alegría en mi corazón, ya que es el tiempo con el cual he compartido contigo tristezas, enojos y alegrías, pero que se que siempre estamos juntos.
-
-Esta en nuestra primera navidad juntos de muchas más, no estamos fisicamente juntos pero espiritualmente estamos tan conectados que si estamos juntos. Este será el inicio de otro año pero esta vez lo empiezo con el amor de mi vida.
-
-Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta paciencia mi chiquita, conmigo te prometo que no te faltara amor y no dejare que nadie te lastime amorcito porque tu lo eres todo para mi. Feliz navidad amorcito mío de mi corazón y vamos por muchísimos más.`
-    };
-
-    /* ============================================================
-       UTILIDADES SEGURAS
-       ============================================================ */
-    function clamp(v, min, max) {
-      return Math.max(min, Math.min(max, v));
-    }
-
-    function smoothstep(edge0, edge1, x) {
-      const t = clamp((x - edge0) / (edge1 - edge0 || 1), 0, 1);
-      return t * t * (3 - 2 * t);
-    }
-
-    function lerp(a, b, t) {
-      return a + (b - a) * t;
-    }
-
-    /* ============================================================
-       INICIALIZACIÓN PRINCIPAL (ENVUELTA EN TRY/CATCH)
-       ============================================================ */
-    (function initApp() {
-      // Rellenar textos de la carta desde CONFIG
-      try {
-        document.getElementById('letter-title').textContent = CONFIG.titulo;
-        document.getElementById('letter-date').textContent = CONFIG.fecha;
-        document.getElementById('letter-body').textContent = CONFIG.mensaje;
-        document.getElementById('letter-signature').textContent = CONFIG.firma;
-        document.getElementById('audio-label').textContent = CONFIG.nombreCancion;
-      } catch (e) {
-        console.warn('Error al cargar textos:', e);
-      }
-
+    (function () {
       const viewEnvelope = document.getElementById('view-envelope');
       const viewLetter = document.getElementById('view-letter');
       const viewLilies = document.getElementById('view-lilies');
+      const envelopeStage = document.getElementById('envelope-stage');
       const envelope = document.getElementById('envelope');
       const waxSeal = document.getElementById('wax-seal');
-      const sealHint = document.getElementById('seal-hint');
+      const choiceModal = document.getElementById('choice-modal');
+      const btnCloseEnvelope = document.getElementById('btn-close-envelope');
       const starsCanvas = document.getElementById('stars-canvas');
 
-      // Audio flotante (manejo silencioso si ./cancion.mp3 no existe aún)
-      const bgAudio = document.getElementById('bg-audio');
+      // Audio
+      const bgMusic = document.getElementById('bg-music');
       const btnAudioToggle = document.getElementById('btn-audio-toggle');
       const iconPlay = document.getElementById('icon-play');
       const iconPause = document.getElementById('icon-pause');
       const audioLabel = document.getElementById('audio-label');
 
       function updateAudioIcons(isPlaying) {
-        iconPlay.classList.toggle('hidden', isPlaying);
-        iconPause.classList.toggle('hidden', !isPlaying);
+        try {
+          iconPlay.classList.toggle('hidden', isPlaying);
+          iconPause.classList.toggle('hidden', !isPlaying);
+        } catch (e) {}
       }
 
-      function tryPlayAudio() {
+      function playMusicDirect() {
         try {
-          if (!bgAudio) return;
-          const playPromise = bgAudio.play();
-          if (playPromise && typeof playPromise.then === 'function') {
-            playPromise
-              .then(() => {
+          if (!bgMusic) return;
+          const promise = bgMusic.play();
+          if (promise && typeof promise.then === 'function') {
+            promise
+              .then(function () {
                 updateAudioIcons(true);
-                audioLabel.textContent = CONFIG.nombreCancion;
+                audioLabel.textContent = 'Nuestra canción';
               })
-              .catch(() => {
+              .catch(function () {
                 updateAudioIcons(false);
               });
           }
-        } catch (err) {
+        } catch (e) {
           updateAudioIcons(false);
         }
       }
 
-      btnAudioToggle.addEventListener('click', () => {
-        try {
-          if (bgAudio.paused) {
-            tryPlayAudio();
-          } else {
-            bgAudio.pause();
-            updateAudioIcons(false);
-          }
-        } catch (err) {
+      if (btnAudioToggle && bgMusic) {
+        btnAudioToggle.addEventListener('click', function () {
+          try {
+            if (bgMusic.paused) {
+              playMusicDirect();
+            } else {
+              bgMusic.pause();
+              updateAudioIcons(false);
+            }
+          } catch (e) {}
+        });
+
+        bgMusic.addEventListener('error', function () {
           updateAudioIcons(false);
-        }
-      });
+          audioLabel.textContent = 'Agrega ./cancion.mp3';
+        });
+      }
 
-      bgAudio.addEventListener('error', () => {
-        updateAudioIcons(false);
-        audioLabel.textContent = 'Agrega ./cancion.mp3';
-      });
+      // Abrir sobre -> solapa desaparece y aparece modal limpio (z-index: 50)
+      function openEnvelope() {
+        envelope.classList.add('is-open');
+        envelopeStage.classList.add('is-dimmed');
+        choiceModal.classList.add('is-visible');
+      }
 
-      // Control de vistas
+      function closeEnvelope() {
+        choiceModal.classList.remove('is-visible');
+        envelopeStage.classList.remove('is-dimmed');
+        envelope.classList.remove('is-open');
+      }
+
+      waxSeal.addEventListener('click', openEnvelope);
+      btnCloseEnvelope.addEventListener('click', closeEnvelope);
+
+      // Navegación entre vistas
       function showView(target) {
-        [viewEnvelope, viewLetter, viewLilies].forEach((v) => v.classList.remove('active'));
+        [viewEnvelope, viewLetter, viewLilies].forEach(function (v) {
+          v.classList.remove('active');
+        });
         target.classList.add('active');
-
         const inLilies = target === viewLilies;
         if (starsCanvas) starsCanvas.style.opacity = inLilies ? '0' : '1';
-
         if (inLilies) {
           startLilies();
         } else {
@@ -667,55 +855,58 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
         }
       }
 
-      // Abrir sobre con el sello
-      waxSeal.addEventListener('click', () => {
-        envelope.classList.add('is-open');
-        if (sealHint) sealHint.style.opacity = '0';
+      document.getElementById('btn-open-letter').addEventListener('click', function () {
+        showView(viewLetter);
       });
 
-      document.getElementById('btn-open-letter').addEventListener('click', () => showView(viewLetter));
-      document.getElementById('btn-letter-back').addEventListener('click', () => showView(viewEnvelope));
-      document.getElementById('btn-lilies-back').addEventListener('click', () => showView(viewEnvelope));
+      document.getElementById('btn-letter-back').addEventListener('click', function () {
+        showView(viewEnvelope);
+      });
 
-      function goToLilies() {
+      document.getElementById('btn-lilies-back').addEventListener('click', function () {
+        showView(viewEnvelope);
+      });
+
+      // Disparo DIRECTO de audio en el mismo click del botón
+      document.getElementById('btn-open-lilies').addEventListener('click', function () {
         showView(viewLilies);
-        tryPlayAudio();
-      }
+        playMusicDirect();
+      });
 
-      document.getElementById('btn-open-lilies').addEventListener('click', goToLilies);
-      document.getElementById('btn-letter-lilies').addEventListener('click', goToLilies);
+      document.getElementById('btn-letter-lilies').addEventListener('click', function () {
+        showView(viewLilies);
+        playMusicDirect();
+      });
 
-      /* ============================================================
-         FONDO DE ESTRELLAS / PARTÍCULAS SUAVES
-         ============================================================ */
+      // Fondo de estrellas suaves
       try {
-        const sCtx = starsCanvas.getContext('2d');
+        const sCtx = starsCanvas && starsCanvas.getContext('2d');
         if (sCtx) {
           let sW = 0, sH = 0;
           const stars = [];
-
-          const resizeStars = () => {
+          function resizeStars() {
             sW = starsCanvas.width = window.innerWidth;
             sH = starsCanvas.height = window.innerHeight;
-          };
+          }
           resizeStars();
           window.addEventListener('resize', resizeStars);
 
-          for (let i = 0; i < 70; i++) {
+          for (let i = 0; i < 65; i++) {
             stars.push({
               x: Math.random() * sW,
               y: Math.random() * sH,
-              r: Math.random() * 1.9 + 0.5,
-              vy: Math.random() * 0.16 + 0.04,
+              r: Math.random() * 1.8 + 0.5,
+              vy: Math.random() * 0.14 + 0.04,
               phase: Math.random() * Math.PI * 2,
               color: Math.random() > 0.4 ? '238, 206, 152' : '238, 165, 205'
             });
           }
 
-          const drawStars = (t) => {
+          function drawStars(t) {
             try {
               sCtx.clearRect(0, 0, sW, sH);
-              for (const st of stars) {
+              for (let i = 0; i < stars.length; i++) {
+                const st = stars[i];
                 st.y -= st.vy;
                 if (st.y < -8) {
                   st.y = sH + 8;
@@ -724,27 +915,23 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
                 const alpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.0016 + st.phase));
                 sCtx.beginPath();
                 sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-                sCtx.fillStyle = `rgba(${st.color}, ${alpha.toFixed(3)})`;
+                sCtx.fillStyle = 'rgba(' + st.color + ',' + alpha.toFixed(3) + ')';
                 sCtx.fill();
               }
             } catch (e) {}
             requestAnimationFrame(drawStars);
-          };
+          }
           requestAnimationFrame(drawStars);
         }
-      } catch (e) {
-        console.warn('Canvas de estrellas omitido:', e);
-      }
+      } catch (e) {}
 
-      /* ============================================================
-         VISTA 3: DOS LIRIOS ROSADOS LUMINOSOS + UN CAPULLO (POINT-CLOUD)
-         ============================================================ */
-      const liliesCanvas = document.getElementById('lilies-canvas');
-      let lCtx = null;
-      let lW = 0, lH = 0, lDpr = 1;
-      let liliesRAF = null;
-      let liliesStartTime = 0;
-      let sceneData = null;
+      // Helpers matemáticos para el canvas de lirios
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+      function smoothstep(e0, e1, x) {
+        const t = clamp((x - e0) / (e1 - e0 || 1), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+      function lerp(a, b, t) { return a + (b - a) * t; }
 
       function rotate3D(x, y, z, rx, ry, rz) {
         const cy = Math.cos(rx), sy = Math.sin(rx);
@@ -757,32 +944,30 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
         return [x2 * cz - y1 * sz, x2 * sz + y1 * cz, z2];
       }
 
-      function buildLiliesScene() {
-        const petalPoints = [];
-        const stamens = [];
-        const greenery = [];
-        const sparkles = [];
+      // Ramo de lirios luminosos (dos lirios y un capullo)
+      const liliesCanvas = document.getElementById('lilies-canvas');
+      let lCtx = null, lW = 0, lH = 0, lDpr = 1;
+      let liliesRAF = null, liliesStartTime = 0, sceneData = null;
 
-        // Dos lirios principales abiertos + un capullo floreciendo
+      function buildLiliesScene() {
+        const petalPoints = [], stamens = [], greenery = [], sparkles = [];
         const flowers = [
           { cx: -0.22, cy: -0.02, cz: 0.08, scale: 1.05, tiltX: -0.28, tiltY: 0.28, tiltZ: -0.22, delay: 0.0, isBud: false },
           { cx: 0.26, cy: 0.06, cz: -0.04, scale: 0.96, tiltX: -0.22, tiltY: -0.32, tiltZ: 0.24, delay: 0.45, isBud: false },
           { cx: 0.04, cy: -0.34, cz: -0.14, scale: 0.68, tiltX: -0.12, tiltY: -0.08, tiltZ: 0.08, delay: 0.9, isBud: true }
         ];
 
-        flowers.forEach((f, idx) => {
+        flowers.forEach(function (f, idx) {
           const petals = f.isBud ? 4 : 6;
-          const vSteps = f.isBud ? 26 : 36;
-          const uSteps = f.isBud ? 10 : 14;
+          const vSteps = f.isBud ? 24 : 34;
+          const uSteps = f.isBud ? 9 : 13;
 
           for (let p = 0; p < petals; p++) {
             const phi = (p / petals) * Math.PI * 2 + (p % 2) * 0.05;
             const isOuter = p % 2 === 0;
-
             for (let iv = 0; iv <= vSteps; iv++) {
               const v = iv / vSteps;
               const widthProfile = Math.sin(Math.pow(v, 0.72) * Math.PI) * (f.isBud ? 0.115 : (isOuter ? 0.155 : 0.175));
-
               for (let iu = 0; iu <= uSteps; iu++) {
                 const u = (iu / uSteps) * 2 - 1;
                 const absU = Math.abs(u);
@@ -790,7 +975,6 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
                 const vein = 0.5 + 0.5 * Math.cos(u * Math.PI * 5);
                 const throat = smoothstep(0.28, 0.0, v);
 
-                // Paleta nacarada en tonos rosa, blanco y lavanda
                 let r, g, b;
                 if (v < 0.26) {
                   const t = v / 0.26;
@@ -804,11 +988,16 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
                   b = lerp(196, 250, rim * 0.65 + t * 0.35);
                 }
 
-                const alpha = clamp(0.32 + rim * 0.45 + throat * 0.25 + vein * 0.08, 0.18, 0.92);
                 petalPoints.push({
-                  f, idx, phi, u, v, widthProfile, isOuter,
-                  color: `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`,
-                  alpha,
+                  f: f,
+                  idx: idx,
+                  phi: phi,
+                  u: u,
+                  v: v,
+                  widthProfile: widthProfile,
+                  isOuter: isOuter,
+                  color: 'rgb(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ')',
+                  alpha: clamp(0.32 + rim * 0.45 + throat * 0.25 + vein * 0.08, 0.18, 0.92),
                   size: rim > 0.65 || throat > 0.55 ? 1.85 : 1.25,
                   jitter: (Math.random() - 0.5) * 0.008
                 });
@@ -816,19 +1005,17 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
             }
           }
 
-          // Estambres luminosos en los dos lirios abiertos
           if (!f.isBud) {
             for (let s = 0; s < 6; s++) {
               const ang = (s / 6) * Math.PI * 2 + 0.22;
               for (let k = 0; k <= 12; k++) {
-                stamens.push({ f, ang, t: k / 12, isTip: k >= 10 });
+                stamens.push({ f: f, ang: ang, t: k / 12, isTip: k >= 10 });
               }
             }
           }
 
-          // Tallos suaves hacia la base
-          for (let k = 0; k <= 42; k++) {
-            const t = k / 42;
+          for (let k = 0; k <= 40; k++) {
+            const t = k / 40;
             const bx = lerp(f.cx * 0.25, f.cx, t) + Math.sin(t * Math.PI) * f.cx * 0.16;
             const by = lerp(1.05, f.cy + 0.06, t);
             greenery.push({
@@ -843,33 +1030,6 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
           }
         });
 
-        // Hojas alargadas
-        const leaves = [
-          { x0: -0.04, y0: 0.92, ang: -0.72, len: 0.62 },
-          { x0: 0.05, y0: 0.90, ang: 0.78, len: 0.64 },
-          { x0: -0.06, y0: 0.66, ang: -1.02, len: 0.44 },
-          { x0: 0.08, y0: 0.62, ang: 0.98, len: 0.46 }
-        ];
-        leaves.forEach((lf) => {
-          for (let iv = 0; iv <= 24; iv++) {
-            const v = iv / 24;
-            const w = Math.sin(v * Math.PI) * 0.055;
-            for (let iu = -2; iu <= 2; iu++) {
-              const u = iu / 2;
-              greenery.push({
-                x: lf.x0 + Math.sin(lf.ang) * v * lf.len + Math.cos(lf.ang) * u * w,
-                y: lf.y0 - Math.cos(lf.ang) * v * lf.len + Math.sin(lf.ang) * u * w + v * v * 0.1,
-                r: Math.abs(u) > 0.7 ? 155 : 95,
-                g: Math.abs(u) > 0.7 ? 215 : 165,
-                b: Math.abs(u) > 0.7 ? 185 : 135,
-                size: Math.abs(u) > 0.7 ? 1.4 : 1.1,
-                alpha: 0.36 + (Math.abs(u) > 0.7 ? 0.25 : 0)
-              });
-            }
-          }
-        });
-
-        // Partículas / brillo flotante alrededor
         for (let i = 0; i < 65; i++) {
           sparkles.push({
             x: (Math.random() - 0.5) * 1.85,
@@ -881,7 +1041,7 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
           });
         }
 
-        return { petalPoints, stamens, greenery, sparkles };
+        return { petalPoints: petalPoints, stamens: stamens, greenery: greenery, sparkles: sparkles };
       }
 
       function resizeLilies() {
@@ -898,12 +1058,12 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
 
       function drawAura(t) {
         const blobs = [
-          { x: 0.42 + Math.sin(t * 0.24) * 0.06, y: 0.44 + Math.cos(t * 0.2) * 0.05, r: 0.48, c: 'rgba(210, 92, 155, 0.18)' },
-          { x: 0.58 + Math.cos(t * 0.22) * 0.06, y: 0.50 + Math.sin(t * 0.26) * 0.05, r: 0.46, c: 'rgba(155, 110, 215, 0.15)' }
+          { x: 0.42 + Math.sin(t * 0.24) * 0.06, y: 0.44 + Math.cos(t * 0.2) * 0.05, r: 0.48, c: 'rgba(210, 92, 155, 0.2)' },
+          { x: 0.58 + Math.cos(t * 0.22) * 0.06, y: 0.5 + Math.sin(t * 0.26) * 0.05, r: 0.46, c: 'rgba(155, 110, 215, 0.16)' }
         ];
-        for (const b of blobs) {
-          const cx = b.x * lW;
-          const cy = b.y * lH;
+        for (let i = 0; i < blobs.length; i++) {
+          const b = blobs[i];
+          const cx = b.x * lW, cy = b.y * lH;
           const rad = b.r * Math.max(lW, lH) * 0.58;
           const grad = lCtx.createRadialGradient(cx, cy, 0, cx, cy, rad);
           grad.addColorStop(0, b.c);
@@ -920,38 +1080,31 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
           if (!lCtx || !sceneData) return;
           const t = (now - liliesStartTime) * 0.001;
           const scale = Math.min(lW, lH) * 0.48;
-          const cx = lW * 0.5;
-          const cy = lH * 0.54;
+          const cx = lW * 0.5, cy = lH * 0.54;
           const swayX = Math.sin(t * 0.55) * 0.025;
           const swayY = Math.cos(t * 0.42) * 0.015;
 
           lCtx.globalCompositeOperation = 'source-over';
           lCtx.fillStyle = '#06030a';
           lCtx.fillRect(0, 0, lW, lH);
-
           drawAura(t);
-
           lCtx.globalCompositeOperation = 'lighter';
 
-          // Tallos y hojas
-          for (const g of sceneData.greenery) {
+          for (let i = 0; i < sceneData.greenery.length; i++) {
+            const g = sceneData.greenery[i];
             const gx = cx + (g.x + swayX * (1 - g.y)) * scale;
             const gy = cy + (g.y + swayY) * scale;
-            lCtx.fillStyle = `rgba(${g.r},${g.g},${g.b},${g.alpha})`;
+            lCtx.fillStyle = 'rgba(' + g.r + ',' + g.g + ',' + g.b + ',' + g.alpha + ')';
             lCtx.fillRect(gx, gy, g.size, g.size);
           }
 
-          // Pétalos de los 2 lirios + capullo
-          for (const p of sceneData.petalPoints) {
+          for (let i = 0; i < sceneData.petalPoints.length; i++) {
+            const p = sceneData.petalPoints[i];
             const f = p.f;
-            const localT = clamp((t - f.delay) / 2.2, 0, 1);
-            const bloom = smoothstep(0, 1, localT);
+            const bloom = smoothstep(0, 1, clamp((t - f.delay) / 2.2, 0, 1));
             if (bloom <= 0.01) continue;
 
-            const openAngle = f.isBud
-              ? lerp(0.14, 0.42, bloom)
-              : lerp(0.22, p.isOuter ? 1.12 : 0.96, bloom);
-
+            const openAngle = f.isBud ? lerp(0.14, 0.42, bloom) : lerp(0.22, p.isOuter ? 1.12 : 0.96, bloom);
             const len = p.v * 0.44 * f.scale * (0.42 + 0.58 * bloom);
             const arch = Math.pow(p.v, 1.5) * 0.13 * (f.isBud ? 0.35 : 1) * bloom;
             const cup = (1 - p.u * p.u) * 0.045 * Math.sin(p.v * Math.PI);
@@ -961,43 +1114,28 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
             const lz = len * Math.sin(openAngle) + cup;
 
             const cp = Math.cos(p.phi), sp = Math.sin(p.phi);
-            const fx = lx * cp - lz * sp;
-            const fz = lx * sp + lz * cp;
-            const fy = -ly;
-
+            const fx = lx * cp - lz * sp, fz = lx * sp + lz * cp, fy = -ly;
             const breath = Math.sin(t * 0.85 + p.idx) * 0.038;
-            const [rx, ry, rz] = rotate3D(fx, fy, fz, f.tiltX + breath, f.tiltY + swayX * 1.4, f.tiltZ + swayY);
-            const depth = 2.6 / (2.6 + rz + f.cz);
+            const rot = rotate3D(fx, fy, fz, f.tiltX + breath, f.tiltY + swayX * 1.4, f.tiltZ + swayY);
+            const depth = 2.6 / (2.6 + rot[2] + f.cz);
 
             lCtx.globalAlpha = p.alpha * bloom;
             lCtx.fillStyle = p.color;
-            lCtx.fillRect(
-              cx + (f.cx + rx + swayX) * scale * depth,
-              cy + (f.cy + ry + swayY) * scale * depth,
-              p.size,
-              p.size
-            );
+            lCtx.fillRect(cx + (f.cx + rot[0] + swayX) * scale * depth, cy + (f.cy + rot[1] + swayY) * scale * depth, p.size, p.size);
           }
 
-          // Estambres
-          for (const sm of sceneData.stamens) {
+          for (let i = 0; i < sceneData.stamens.length; i++) {
+            const sm = sceneData.stamens[i];
             const f = sm.f;
             const bloom = smoothstep(0, 1, clamp((t - f.delay - 0.3) / 1.8, 0, 1));
             if (bloom <= 0.02) continue;
 
             const r = Math.sin(sm.t * Math.PI * 0.65) * 0.14 * f.scale * bloom;
             const h = sm.t * 0.28 * f.scale * bloom;
-            const [rx, ry, rz] = rotate3D(
-              Math.cos(sm.ang) * r,
-              -h,
-              Math.sin(sm.ang) * r,
-              f.tiltX,
-              f.tiltY + swayX * 1.4,
-              f.tiltZ
-            );
-            const depth = 2.6 / (2.6 + rz + f.cz);
-            const sx = cx + (f.cx + rx + swayX) * scale * depth;
-            const sy = cy + (f.cy + ry + swayY) * scale * depth;
+            const rot = rotate3D(Math.cos(sm.ang) * r, -h, Math.sin(sm.ang) * r, f.tiltX, f.tiltY + swayX * 1.4, f.tiltZ);
+            const depth = 2.6 / (2.6 + rot[2] + f.cz);
+            const sx = cx + (f.cx + rot[0] + swayX) * scale * depth;
+            const sy = cy + (f.cy + rot[1] + swayY) * scale * depth;
 
             if (sm.isTip) {
               lCtx.globalAlpha = 0.92 * bloom;
@@ -1012,8 +1150,8 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
             }
           }
 
-          // Chispas flotantes
-          for (const sp of sceneData.sparkles) {
+          for (let i = 0; i < sceneData.sparkles.length; i++) {
+            const sp = sceneData.sparkles[i];
             const tw = 0.35 + 0.65 * Math.sin(t * 2.0 * sp.speed + sp.phase);
             const sx = cx + (sp.x + Math.sin(t * 0.25 + sp.phase) * 0.05) * scale;
             const sy = cy + (sp.y - ((t * 0.035 * sp.speed) % 1.3) + 0.35) * scale;
@@ -1038,9 +1176,7 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
           resizeLilies();
           liliesStartTime = performance.now();
           liliesRAF = requestAnimationFrame(renderLilies);
-        } catch (e) {
-          console.warn('Error iniciando canvas de lirios:', e);
-        }
+        } catch (e) {}
       }
 
       function stopLilies() {
@@ -1050,7 +1186,7 @@ Amorcito en serio que te amo con toda mi alma y gracias por tenerme tanta pacien
         }
       }
 
-      window.addEventListener('resize', () => {
+      window.addEventListener('resize', function () {
         if (viewLilies.classList.contains('active')) resizeLilies();
       });
     })();
